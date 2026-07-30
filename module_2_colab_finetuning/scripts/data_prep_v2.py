@@ -32,8 +32,12 @@ from openai import AsyncOpenAI
 from datasets import load_dataset, Dataset
 from huggingface_hub import login
 
-# Load .env file from the module root (one level up from scripts/)
-load_dotenv(Path(__file__).parent.parent / ".env")
+# Load the repository .env file (fall back to the module-local .env if present)
+repo_root = Path(__file__).resolve().parents[2]
+env_path = repo_root / ".env"
+if not env_path.exists():
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(env_path)
 
 # ══════════════════════════════════════════════════════════
 #  CONFIGURATION
@@ -192,8 +196,8 @@ def main():
     )
     parser.add_argument(
         "--hf-repo",
-        default=os.environ.get("HF_DATASET_REPO", "YOUR_USERNAME/wikidoc-healthassist"),
-        help="Target HF dataset repo (default: YOUR_USERNAME/wikidoc-healthassist)",
+        default=os.environ.get("HF_DATASET_REPO", "kansaram912/wikidoc-healthassist"),
+        help="Target HF dataset repo (default: kansaram912/wikidoc-healthassist)",
     )
     parser.add_argument(
         "--num-samples",
